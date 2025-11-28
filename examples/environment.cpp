@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #ifndef _MSC_VER
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <beman/net/net.hpp>
 #include <chrono>
@@ -40,7 +40,7 @@ struct env_scheduler {
     using scheduler_concept = ex::scheduler_t;
 
     std::string        name;
-    ex::task_scheduler scheduler;
+    hacked::execution::task_scheduler scheduler;
 
     template <typename Sched>
     env_scheduler(std::string n, Sched&& sched) : name(std::move(n)), scheduler(std::forward<Sched>(sched)) {}
@@ -71,7 +71,7 @@ struct env_scheduler {
 
     struct env {
         std::string        name;
-        ex::task_scheduler scheduler;
+        hacked::execution::task_scheduler scheduler;
         template <typename Tag>
         auto query(const ex::get_completion_scheduler_t<Tag>&) const noexcept {
             return env_scheduler(this->name, this->scheduler);
@@ -80,7 +80,7 @@ struct env_scheduler {
 
     struct sender {
         using sender_concept = ex::sender_t;
-        using task_sender    = decltype(ex::schedule(std::declval<ex::task_scheduler>()));
+        using task_sender    = decltype(ex::schedule(std::declval<hacked::execution::task_scheduler>()));
         template <typename E>
         auto get_completion_signatures(const E& e) const noexcept {
             return ex::get_completion_signatures(this->sender, e);
@@ -115,7 +115,7 @@ std::ostream& print_env(std::ostream& out) {
                << "env=" << environment::get();
 }
 
-ex::task<void, with_env> run(auto scheduler, auto duration) {
+hacked::execution::task<void, with_env> run(auto scheduler, auto duration) {
     std::cout << print_env << " duration=" << duration << " start\n" << std::flush;
     for (int i = 0; i != 4; ++i) {
         co_await net::resume_after(scheduler, duration);

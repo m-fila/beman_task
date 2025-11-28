@@ -599,7 +599,7 @@ struct allocator_env {
 };
 
 template <typename Env>
-ex::task<int, Env> test(int i, auto&&...) {
+hacked::execution::task<int, Env> test(int i, auto&&...) {
     co_return co_await ex::just(i);
 }
 ```
@@ -906,7 +906,7 @@ ex::sync_wait(
     env{}
 ));
 ex::sync_wait(ex::write_env(
-    []()->ex::task<void, ex::env<>> { co_await ex::bulk(ex::just(), 16u, work{}); }(),
+    []()->hacked::execution::task<void, ex::env<>> { co_await ex::bulk(ex::just(), 16u, work{}); }(),
     env{}
 ));
 ```

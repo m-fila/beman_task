@@ -1,0 +1,58 @@
+// include/hacked/task/detail/state_base.hpp                           -*-C++-*-
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+#ifndef INCLUDED_INCLUDE_HACKED_TASK_DETAIL_STATE_BASE
+#define INCLUDED_INCLUDE_HACKED_TASK_DETAIL_STATE_BASE
+
+#include <hacked/task/detail/stop_source.hpp>
+#include <hacked/task/detail/scheduler_of.hpp>
+#include <hacked/task/detail/error_types_of.hpp>
+#include <hacked/task/detail/result_type.hpp>
+#include <coroutine>
+
+// ----------------------------------------------------------------------------
+
+namespace hacked::task::detail {
+template <typename Value, typename Environment>
+class state_base : public ::hacked::task::detail::result_type<::hacked::task::detail::stoppable::yes,
+                                                             Value,
+                                                             ::hacked::task::detail::error_types_of_t<Environment>> {
+  public:
+    using stop_source_type = ::hacked::task::detail::stop_source_of_t<Environment>;
+    using stop_token_type  = decltype(std::declval<stop_source_type>().get_token());
+    using scheduler_type   = ::hacked::task::detail::scheduler_of_t<Environment>;
+
+    auto complete() -> std::coroutine_handle<> { return this->do_complete(); }
+    auto get_stop_token() -> stop_token_type { return this->do_get_stop_token(); }
+    auto get_environment() -> Environment& {
+        assert(this);
+        return this->do_get_environment();
+    }
+    auto get_scheduler() -> scheduler_type { return this->do_get_scheduler(); }
+    auto set_scheduler(scheduler_type other) -> scheduler_type { return this->do_set_scheduler(other); }
+
+  protected:
+    template <::beman::execution::scheduler Scheduler, typename Env>
+    static auto from_env(const Env& env) {
+        if constexpr (requires { Scheduler(::beman::execution::get_scheduler(env)); }) {
+            return Scheduler(::beman::execution::get_scheduler(env));
+        } else {
+            return Scheduler();
+        }
+    }
+
+    // NOLINTBEGIN(portability-template-virtual-member-function)
+    virtual auto do_complete() -> std::coroutine_handle<>                 = 0;
+    virtual auto do_get_stop_token() -> stop_token_type                   = 0;
+    virtual auto do_get_environment() -> Environment&                     = 0;
+    virtual auto do_get_scheduler() -> scheduler_type                     = 0;
+    virtual auto do_set_scheduler(scheduler_type other) -> scheduler_type = 0;
+    // NOLINTEND(portability-template-virtual-member-function)
+
+    virtual ~state_base() = default;
+};
+} // namespace hacked::task::detail
+
+// ----------------------------------------------------------------------------
+
+#endif

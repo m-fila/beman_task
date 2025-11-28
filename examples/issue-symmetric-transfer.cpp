@@ -1,7 +1,7 @@
 // examples/issue-symmetric-transfer.cpp                              -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/execution/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <functional>
 #define NODEBUG
@@ -10,17 +10,17 @@
 namespace ex = beman::execution;
 
 template <typename Env>
-ex::task<void, Env> test() {
+hacked::execution::task<void, Env> test() {
     for (std::size_t i{}; i < 1000000; ++i) {
-        // co_await std::invoke([]() -> ex::task<> { co_await ex::just(); });
-        co_await std::invoke([]() -> ex::task<> { co_return; });
+        // co_await std::invoke([]() -> hacked::execution::task<> { co_await ex::just(); });
+        co_await std::invoke([]() -> hacked::execution::task<> { co_return; });
     }
 }
 
 int main() {
     struct affine_env {};
     struct inline_env {
-        using scheduler_type = ex::inline_scheduler;
+        using scheduler_type = hacked::execution::inline_scheduler;
     };
     [[maybe_unused]] auto env   = affine_env{};
     [[maybe_unused]] auto sched = inline_env::scheduler_type{};

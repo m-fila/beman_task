@@ -1,7 +1,7 @@
 // examples/c++now-stop_token.cpp                                     -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <beman/execution/stop_token.hpp>
 #include <chrono>
@@ -13,7 +13,7 @@ namespace ex = beman::execution;
 // ----------------------------------------------------------------------------
 
 namespace {
-ex::task<> stopping() {
+hacked::execution::task<> stopping() {
     auto        token = co_await ex::read_env(ex::get_stop_token);
     std::size_t count{};
     while (!token.stop_requested()) {

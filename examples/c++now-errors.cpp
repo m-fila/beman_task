@@ -1,7 +1,7 @@
 // examples/c++now-errors.cpp                                         -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <expected>
 #include <iostream>
@@ -58,7 +58,7 @@ void print_expected(const char* msg, const auto& e) {
 
 // ----------------------------------------------------------------------------
 
-ex::task<> error_result() {
+hacked::execution::task<> error_result() {
     try {
         co_await ex::just_error(17);
     } catch (int n) {
@@ -67,7 +67,7 @@ ex::task<> error_result() {
 }
 
 #if 202202 <= __cpp_lib_expected
-ex::task<> expected() {
+hacked::execution::task<> expected() {
     auto e = co_await as_expected(ex::just(17));
     print_expected("expected with value=", e);
     auto u = co_await as_expected(ex::just_error(17));

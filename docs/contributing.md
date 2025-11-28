@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
 
-# Contributing to `beman::task`
+# Contributing to `hacked::task`
 
 We welcome all constructive contributions! You will have something you
 can contribute independent of your level of expertise!

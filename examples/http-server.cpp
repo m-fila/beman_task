@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <beman/execution/execution.hpp>
-#include <beman/execution/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/net/net.hpp>
 
 namespace ex  = beman::execution;
@@ -28,7 +28,7 @@ int main() {
         context.get_scheduler(), ex::just() | ex::then([]() noexcept { std::cout << "hello\n"; }), scope.get_token());
     sched_spawn(
         context.get_scheduler(),
-        []() -> ex::task<> {
+        []() -> hacked::execution::task<> {
             std::cout << "hello\n";
             co_return;
         }(),

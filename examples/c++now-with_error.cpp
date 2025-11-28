@@ -1,7 +1,7 @@
 // examples/c++now-with_error.cpp                                     -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <iostream>
 #include <cassert>
@@ -23,10 +23,10 @@ struct context {
 
 // ----------------------------------------------------------------------------
 
-ex::task<int, context> error_return(int arg) noexcept {
+hacked::execution::task<int, context> error_return(int arg) noexcept {
     try {
         if (arg == 1)
-            co_yield ex::with_error{E{arg}};
+            co_yield hacked::execution::with_error{E{arg}};
         co_return arg * 17;
     } catch (...) {
         unreachable("no error should escape co_yield with_error{E{0}}");
@@ -38,9 +38,9 @@ struct ctxt {
     using error_types = ex::completion_signatures<ex::set_error_t(int)>;
 };
 
-ex::task<int, ctxt> call(int v) {
+hacked::execution::task<int, ctxt> call(int v) {
     if (v == 1)
-        co_yield ex::with_error{-1};
+        co_yield hacked::execution::with_error{-1};
     co_return 2 * v;
 }
 } // namespace

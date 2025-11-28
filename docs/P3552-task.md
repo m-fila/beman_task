@@ -34,7 +34,7 @@ Just to get an idea what this proposal is about: here is a simple
 namespace ex = std::execution;
 
 int main() {
-    return std::get<0>(*ex::sync_wait([]->ex::task<int> {
+    return std::get<0>(*ex::sync_wait([]->hacked::execution::task<int> {
         std::cout << "Hello, world!\n";
         co_return co_await ex::just(0);
     }()));
@@ -185,11 +185,11 @@ shape of how these are used is present (even using the same names
 for `set_value` and `set_error`; the equivalent of `set_stopped`
 is called `set_done`). `unifex` is in production use in multiple
 places. The implementation includes a
-[`unifex::task<T>`](https://github.com/facebookexperimental/libunifex/blob/main/include/unifex/task.hpp).
+[`unifhacked::execution::task<T>`](https://github.com/facebookexperimental/libunifex/blob/main/include/unifex/task.hpp).
 
-As `unifex` is sender/receiver-based, its `unifex::task<T>` is
+As `unifex` is sender/receiver-based, its `unifhacked::execution::task<T>` is
 implemented such that `co_await` can deal with senders in addition
-to awaitables or awaiters. Also, `unifex::task<T>` is _scheduler
+to awaitables or awaiters. Also, `unifhacked::execution::task<T>` is _scheduler
 affine_: the coroutine code resumes on the same scheduler even if a
 sender completed on a different scheduler. The task's scheduler
 is taken from the receiver it is `connect`ed to.  The exception for
@@ -239,9 +239,9 @@ of arguments to `set_value`:
     with the corresponding argument types.
 
 If a receiver doesn't have a scheduler, it can't be `connect()`ed
-to a `unifex::task<T>`. In particular, when using a `unifex::async_scope
+to a `unifhacked::execution::task<T>`. In particular, when using a `unifex::async_scope
 scope` it isn't possible to directly call `scope.spawn(task)` with
-a `unifex::task<T> task` as the `unifex::async_scope` doesn't provide
+a `unifhacked::execution::task<T> task` as the `unifex::async_scope` doesn't provide
 a scheduler. The `unifex::async_scope` provides a few variations
 of `spawn()` which take a scheduler as argument.
 
@@ -252,17 +252,17 @@ completion for a type `T` into an `std::optional<T>` and the
 cancellation completion `set_done` into a `set_value` completion
 with a disengaged `std::optional<T>`.
 
-The `unifex::task<T>` is itself a sender and can be used correspondingly.
+The `unifhacked::execution::task<T>` is itself a sender and can be used correspondingly.
 To deal with scheduler affinity a type erased scheduler
 `unifex::any_scheduler` is used.
 
-The `unifex::task<T>` doesn't have allocator support. When creating
+The `unifhacked::execution::task<T>` doesn't have allocator support. When creating
 a task multiple objects are allocated on the heap: it seems there
-is a total of 6 allocations for each `unifex::task<T>` being created.
+is a total of 6 allocations for each `unifhacked::execution::task<T>` being created.
 After that, it seems the different `co_await`s don't use a separate
 allocation.
 
-The `unifex::task<T>` doesn't directly guard against stack overflow.
+The `unifhacked::execution::task<T>` doesn't directly guard against stack overflow.
 Due to rescheduling continuations on a scheduler when the completion
 isn't always inline, the issue only arises when `co_await`ing many
 senders with `blocking_kind::always_inline` or when the scheduler
@@ -435,8 +435,8 @@ should be the first template parameter which gets defaulted to
 
 ```c++
 int main() {
-    ex::sync_wait([]->ex::task<>{
-        int result = co_await []->ex::task<int> { co_return 42; }();
+    ex::sync_wait([]->hacked::execution::task<>{
+        int result = co_await []->hacked::execution::task<int> { co_return 42; }();
         assert(result == 42);
     }());
 }
@@ -474,7 +474,7 @@ struct allocator_aware_context {
     using allocator_type = std::pmr::polymorphic_allocator<std::byte>;
 };
 template <class T>
-using my_task = ex::task<T, allocator_aware_context>;
+using my_task = hacked::execution::task<T, allocator_aware_context>;
 ```
 
 Using various different types for task coroutines isn't a problem
@@ -565,9 +565,9 @@ in a container: it is perfectly fine to `push_back` objects of this
 type into a container, e.g.:
 
 ```c++
-std::vector<ex::task<>> cont;
-cont.emplace_back([]->ex::task<> { co_return; }());
-cont.push_back([]->ex::task<> { co_return; }());
+std::vector<hacked::execution::task<>> cont;
+cont.emplace_back([]->hacked::execution::task<> { co_return; }());
+cont.push_back([]->hacked::execution::task<> { co_return; }());
 ```
 
 The expectation is that most of the time coroutines don't end up
@@ -785,7 +785,7 @@ used by `counting_scope` when `connect`ing to a sender doesn't
 support the `get_scheduler` query, i.e., this example doesn't work:
 
 ```c++
-ex::spawn([]->ex::task<void> { co_await ex::just(); }(), token);
+ex::spawn([]->hacked::execution::task<void> { co_await ex::just(); }(), token);
 ```
 
 Using `spawn()` with coroutines doing the actual work is expected
@@ -874,7 +874,7 @@ struct allocator_aware_context {
 };
 
 template <class...A>
-ex::task<int, allocator_aware_context> fun(int value, A&&...) {
+hacked::execution::task<int, allocator_aware_context> fun(int value, A&&...) {
     co_return value;
 }
 
@@ -928,7 +928,7 @@ struct allocator_aware_context {
 fixed_resource<2048> resource;
 
 ex::sync_wait([](auto&&, auto* resource)
-        -> ex::task<void, allocator_aware_context> {
+        -> hacked::execution::task<void, allocator_aware_context> {
     auto alloc = co_await ex::read_env(ex::get_allocator);
     use(alloc);
 }(allocator_arg, &resource));
@@ -1206,11 +1206,11 @@ coroutine like this can easily result in a stack overflow:
 
 ```c++
 ex::sync_wait(ex::write_env(
-    []() -> ex::task<void> {
+    []() -> hacked::execution::task<void> {
         for (int i{}; i < 1000000; ++i)
             co_await ex::just(i);
     }(),
-    ex::make_env(ex::get_scheduler, ex::inline_scheduler{})
+    ex::make_env(ex::get_scheduler, hacked::execution::inline_scheduler{})
 ));
 ```
 
@@ -1354,7 +1354,7 @@ if there opinions deviating from the recommendation.
 # Implementation
 
 An implementation of `task` as proposed in this document is available
-from [`beman::task`](https://github.com/bemanproject/task). This
+from [`hacked::task`](https://github.com/bemanproject/task). This
 implementation hasn't received much use, yet, as it is fairly new. It
 is setup to be buildable and provides some examples as a starting
 point for experimentation.
@@ -1364,7 +1364,7 @@ proposed are used in multiple projects. In particular, there are
 three implementations in wide use:
 
 - [`Folly::Task`](https://github.com/facebook/folly/blob/main/folly/coro/Task.h)
-- [`unifex::Task`](https://github.com/facebookexperimental/libunifex/blob/main/include/unifex/task.hpp)
+- [`unifhacked::execution::task`](https://github.com/facebookexperimental/libunifex/blob/main/include/unifex/task.hpp)
 - [`stdexec::task`](https://github.com/NVIDIA/stdexec/blob/main/include/exec/task.hpp)
 
 The first one

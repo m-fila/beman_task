@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <beman/execution/execution.hpp>
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 
 namespace ex = beman::execution;
 
@@ -16,8 +16,8 @@ struct receiver {
     void set_stopped() && noexcept { std::cout << "set_stopped called\n"; }
 
     struct env {
-        auto query(const ex::get_scheduler_t&) const noexcept -> ex::inline_scheduler {
-            return ex::inline_scheduler{};
+        auto query(const ex::get_scheduler_t&) const noexcept -> hacked::execution::inline_scheduler {
+            return hacked::execution::inline_scheduler{};
         }
     };
     env get_env() const noexcept { return {}; }
@@ -32,7 +32,7 @@ void test(T&& task) {
 } // namespace
 
 int main() {
-    auto task = []() -> ex::task<void, ex::empty_env> { co_return; }();
+    auto task = []() -> hacked::execution::task<void, ex::empty_env> { co_return; }();
     test(std::move(task));
     // test(task);
 }

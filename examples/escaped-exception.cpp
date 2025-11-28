@@ -1,7 +1,7 @@
 // examples/escaped-exception.cpp                                     -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <iostream>
 #include <exception>
@@ -14,7 +14,7 @@ struct my_exception : std::exception {
 
 int main() {
     try {
-        ex::sync_wait([]() -> ex::task<int> {
+        ex::sync_wait([]() -> hacked::execution::task<int> {
 #ifndef __clang__
             //-dk:TODO determine what's up with clang
             throw my_exception{};

@@ -6,7 +6,7 @@
 #include <tuple>
 #include <system_error>
 #include <beman/execution/execution.hpp>
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 
 namespace ex = beman::execution;
 
@@ -68,9 +68,9 @@ auto my_into_optional(S&& s) {
 
 int main() {
     queue<double> que;
-    ex::sync_wait([](auto& q) -> ex::task<> {
+    ex::sync_wait([](auto& q) -> hacked::execution::task<> {
         // auto x = co_await ex::just(true) | into_optional;
-        [[maybe_unused]] std::optional x = co_await (q.async_pop() | ex::into_optional);
-        [[maybe_unused]] std::optional y = co_await ex::into_optional(q.async_pop());
+        [[maybe_unused]] std::optional x = co_await (q.async_pop() | hacked::execution::into_optional);
+        [[maybe_unused]] std::optional y = co_await hacked::execution::into_optional(q.async_pop());
     }(que));
 }

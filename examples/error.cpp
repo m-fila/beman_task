@@ -4,7 +4,7 @@
 #include <iostream>
 #include <system_error>
 #include <beman/execution/execution.hpp>
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 
 namespace ex = beman::execution;
 
@@ -14,7 +14,7 @@ struct error_context {
         ex::completion_signatures<ex::set_error_t(std::exception_ptr), ex::set_error_t(std::error_code)>;
 };
 
-ex::task<int, error_context> fun(int i) {
+hacked::execution::task<int, error_context> fun(int i) {
     using on_exit = std::unique_ptr<const char, decltype([](auto msg) { std::cout << msg; })>;
     on_exit msg("> ");
     std::cout << "<";
@@ -38,7 +38,7 @@ ex::task<int, error_context> fun(int i) {
         // successful return of a value
         co_return 17;
     case 4:
-        co_yield ex::with_error{std::make_error_code(std::errc::io_error)};
+        co_yield hacked::execution::with_error{std::make_error_code(std::errc::io_error)};
         break;
     }
 

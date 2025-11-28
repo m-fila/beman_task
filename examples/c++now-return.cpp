@@ -1,7 +1,7 @@
 // examples/c++now-return.cpp                                         -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <iostream>
 
@@ -24,15 +24,15 @@ struct empty_errors_context {
 
 // ----------------------------------------------------------------------------
 
-ex::task<> default_return() { co_return; }
+hacked::execution::task<> default_return() { co_return; }
 
-ex::task<void> void_return() { co_return; }
+hacked::execution::task<void> void_return() { co_return; }
 
-ex::task<int> int_return() { co_return 17; }
+hacked::execution::task<int> int_return() { co_return 17; }
 
-ex::task<int, context> error_return() { co_return 17; }
+hacked::execution::task<int, context> error_return() { co_return 17; }
 
-ex::task<int, empty_errors_context> no_error_return() { co_return 17; }
+hacked::execution::task<int, empty_errors_context> no_error_return() { co_return 17; }
 } // namespace
 
 int main() {

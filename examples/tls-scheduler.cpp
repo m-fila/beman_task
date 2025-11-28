@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include "demo-tls_scheduler.hpp"
-#include <beman/execution/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <iostream>
 #include <string>
@@ -28,11 +28,11 @@ struct tls_save {
 };
 
 struct tls_env {
-    using scheduler_type = demo::tls_scheduler<tls_save, ::beman::execution::task_scheduler>;
-    // using scheduler_type = ex::inline_scheduler;
+    using scheduler_type = demo::tls_scheduler<tls_save, ::hacked::execution::task_scheduler>;
+    // using scheduler_type = hacked::execution::inline_scheduler;
 };
 
-ex::task<void, tls_env> run_timer(std::string name) {
+hacked::execution::task<void, tls_env> run_timer(std::string name) {
     tls_data::set(name);
 
     for (int i = 0; i != 3; ++i) {
@@ -43,7 +43,7 @@ ex::task<void, tls_env> run_timer(std::string name) {
 
 int main() {
     ex::counting_scope scope;
-    ex::sync_wait([](auto& scope) -> ex::task<void, tls_env> {
+    ex::sync_wait([](auto& scope) -> hacked::execution::task<void, tls_env> {
         auto scheduler = co_await ex::read_env(ex::get_scheduler);
 
         ex::spawn(ex::write_env(run_timer("timer 1") | ex::upon_error([](auto&&) noexcept {}) |

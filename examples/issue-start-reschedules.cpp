@@ -1,7 +1,7 @@
 // examples/issue-start-reschedules.cpp                               -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/execution/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include "demo-thread_loop.hpp"
 #include <iostream>
@@ -9,7 +9,7 @@
 
 namespace ex = beman::execution;
 
-ex::task<> test(auto sched) {
+hacked::execution::task<> test(auto sched) {
     std::cout << "init =" << std::this_thread::get_id() << "\n";
     co_await ex::starts_on(sched, ex::just());
     std::cout << "final=" << std::this_thread::get_id() << "\n";

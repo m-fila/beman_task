@@ -1,7 +1,7 @@
 // examples/c++now-query.cpp                                          -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <iostream>
 
@@ -27,7 +27,7 @@ struct context {
     int query(const get_value_t&) const { return this->value; }
 };
 
-ex::task<void, context> with_env() {
+hacked::execution::task<void, context> with_env() {
     decltype(auto) v = co_await ex::read_env(get_value);
     std::cout << "with_env: v=" << v << "\n";
 }
@@ -54,7 +54,7 @@ struct fancy {
     const env_base& env;
 };
 
-ex::task<void, fancy> with_fancy_env() {
+hacked::execution::task<void, fancy> with_fancy_env() {
     decltype(auto) v = co_await ex::read_env(get_value);
     std::cout << "v=" << v << "\n";
 }

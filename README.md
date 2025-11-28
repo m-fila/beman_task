@@ -2,13 +2,13 @@
 SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -->
 
-# beman.task: Beman Library Implementation of `task` (P3552)
+# hacked.task: Beman Library Implementation of `task` (P3552)
 
 ![Continuous Integration Tests](https://github.com/bemanproject/task/actions/workflows/ci_tests.yml/badge.svg)
 ![Target Standard](https://github.com/bemanproject/beman/blob/main/images/badges/cpp26.svg)
 [![Coverage](https://coveralls.io/repos/github/bemanproject/task/badge.svg?branch=main)](https://coveralls.io/github/bemanproject/task?branch=main)
 
-`beman::execution::task<T, Context>` is a class template which
+`hacked::execution::task<T, Context>` is a class template which
 is used as the the type of coroutine tasks. The corresponding objects
 are senders.  The first template argument (`T`) defines the result
 type which becomes a `set_value_t(T)` completion signatures. The
@@ -19,20 +19,20 @@ Implements: `std::execution::task` proposed in [Add a Coroutine Lazy Type (P3552
 
 ## Usage
 
-The following code snippet shows a basic use of `beman::task::task`
+The following code snippet shows a basic use of `hacked::execution::task`
 using sender/receiver facilities to implement version of `hello,
 world`:
 
 ```cpp
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <iostream>
 
 namespace ex = beman::execution;
-namespace ly = beman::task;
+namespace ly = hacked::task;
 
 int main() {
-    return std::get<0>(*ex::sync_wait([]->ex::task<int> {
+    return std::get<0>(*ex::sync_wait([]->hacked::execution::task<int> {
         std::cout << "Hello, world!\n";
         co_return co_await ex::just(0);
     }()));
@@ -48,7 +48,7 @@ There are plenty of things which need to be done. See the
 for some ideas how to contribute. The [resources page](https://github.com/bemanproject/task/blob/main/docs/resources.md)
 contains some links for general information about coroutines.
 
-## Building beman.task
+## Building hacked.task
 
 ### Dependencies
 
@@ -62,29 +62,29 @@ Build-time dependencies:
 - `ninja`, `make`, or another CMake-supported build system
   - CMake defaults to "Unix Makefiles" on POSIX systems
 
-### How to build beman.task
+### How to build hacked.task
 
 <!-- TODO: Apply all install related practices from exemplar into this repo. -->
 
 This project strives to be as normal and simple a CMake project as
 possible.  This build workflow in particular will work, producing
-a static `libbeman.task.a` library, ready to package with its
+a static `libhacked.task.a` library, ready to package with its
 headers:
 
 ```shell
-# Build beman.task.
+# Build hacked.task.
 $ cmake --workflow --preset gcc-debug
 $ cmake --workflow --preset gcc-release
 
-# Install beman.task into your system.
-$ cmake --install build/gcc-release/ --prefix /opt/beman.task/
+# Install hacked.task into your system.
+$ cmake --install build/gcc-release/ --prefix /opt/hacked.task/
 -- Install configuration: "RelWithDebInfo"
--- Installing: /opt/beman.task/lib/libbeman.task.a
--- Installing: /opt/beman.task/include/beman/task/task.hpp
+-- Installing: /opt/hacked.task/lib/libhacked.task.a
+-- Installing: /opt/hacked.task/include/hacked/task/task.hpp
 [...]
 
-$ tree /opt/beman.task/
-/opt/beman.task/
+$ tree /opt/hacked.task/
+/opt/hacked.task/
 ├── include
 │   └── beman
 │       └── task
@@ -98,8 +98,8 @@ $ tree /opt/beman.task/
     ├── cmake
     │   └── beman
     │       └── task
-    │           └── BemanTaskConfig.cmake
-    └── libbeman.task.a
+    │           └── HackedTaskConfig.cmake
+    └── libhacked.task.a
 
 9 directories, 26 files
 ```

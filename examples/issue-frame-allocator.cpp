@@ -1,7 +1,7 @@
 // examples/issue-frame-allocator.cpp                                 -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/execution/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <iostream>
 #include <functional>
@@ -10,7 +10,7 @@
 namespace ex = beman::execution;
 
 template <typename Env>
-ex::task<int, Env> test(int i, auto&&...) {
+hacked::execution::task<int, Env> test(int i, auto&&...) {
     co_return co_await ex::just(i);
 }
 struct default_env {};

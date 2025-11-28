@@ -9,7 +9,7 @@
 #include <string>
 #include <condition_variable>
 #include <beman/execution/execution.hpp>
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 
 namespace ex = beman::execution;
 
@@ -95,7 +95,7 @@ int main(int ac, char* av[]) {
             }
         });
 
-        auto work{[](queue& que) -> ex::task<void> {
+        auto work{[](queue& que) -> hacked::execution::task<void> {
             std::cout << std::this_thread::get_id() << " start\n" << std::flush;
             auto result = co_await request{17, que};
             std::cout << std::this_thread::get_id() << " result=" << result << "\n" << std::flush;
@@ -104,7 +104,7 @@ int main(int ac, char* av[]) {
 
         if (1 < ac && av[1] == std::string_view("run-it")) {
             ex::sync_wait(
-                ex::detail::write_env(work(q), ex::detail::make_env(ex::get_scheduler, ex::inline_scheduler{})));
+                ex::detail::write_env(work(q), ex::detail::make_env(ex::get_scheduler, hacked::execution::inline_scheduler{})));
         } else {
             ex::sync_wait(work(q));
         }

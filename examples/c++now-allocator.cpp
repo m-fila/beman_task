@@ -1,7 +1,7 @@
 // examples/c++now-alloctor.cpp                                       -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <memory>
 #include <memory_resource>
@@ -16,7 +16,7 @@ struct with_allocator {
     using allocator_type = std::pmr::polymorphic_allocator<std::byte>;
 };
 
-ex::task<void, with_allocator> coro(int value, auto&&...) {
+hacked::execution::task<void, with_allocator> coro(int value, auto&&...) {
     co_await ex::just(value);
     [[maybe_unused]] auto alloc = co_await ex::read_env(ex::get_allocator);
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <beman/execution/execution.hpp>
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <concepts>
 #include <iostream>
 #include <cassert>
@@ -50,13 +50,13 @@ struct context {
 
 int main() {
     ex::sync_wait(ex::detail::write_env(
-        []() -> ex::task<void, simple_context> {
+        []() -> hacked::execution::task<void, simple_context> {
             auto value(co_await ex::read_env(get_value));
             std::cout << "value=" << value << "\n";
         }(),
         ex::detail::make_env(get_value, 42)));
     ex::sync_wait(ex::detail::write_env(
-        []() -> ex::task<void, context> {
+        []() -> hacked::execution::task<void, context> {
             auto value(co_await ex::read_env(get_value));
             std::cout << "value=" << value << "\n";
         }(),

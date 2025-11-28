@@ -3,9 +3,9 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(
-    beman.task # CMake Project Name, which is also the name of the top-level
+    hacked.task # CMake Project Name, which is also the name of the top-level
     # targets (e.g., library, executable, etc.).
-    DESCRIPTION "A Beman library task (coroutine task)"
+    DESCRIPTION "A (hacked) Beman library task (coroutine task)"
     LANGUAGES CXX
 )
 
@@ -13,15 +13,15 @@ enable_testing()
 
 # [CMAKE.SKIP_TESTS]
 option(
-    BEMAN_TASK_BUILD_TESTS
+    HACKED_TASK_BUILD_TESTS
     "Enable building tests and test infrastructure. Default: ON. Values: { ON, OFF }."
     ${PROJECT_IS_TOP_LEVEL}
 )
-#set(BEMAN_TASK_BUILD_TESTS FALSE)
+#set(HACKED_TASK_BUILD_TESTS FALSE)
 
 # [CMAKE.SKIP_EXAMPLES]
 option(
-    BEMAN_TASK_BUILD_EXAMPLES
+    HACKED_TASK_BUILD_EXAMPLES
     "Enable building examples. Default: ON. Values: { ON, OFF }."
     ${PROJECT_IS_TOP_LEVEL}
 )
@@ -40,29 +40,29 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(execution)
 
-add_subdirectory(src/beman/task)
+add_subdirectory(src/hacked/task)
 
-if(BEMAN_TASK_BUILD_TESTS)
-    add_subdirectory(tests/beman/task)
+if(HACKED_TASK_BUILD_TESTS)
+    add_subdirectory(tests/hacked/task)
 endif()
 
-if(BEMAN_TASK_BUILD_EXAMPLES)
+if(HACKED_TASK_BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif()
 
 # This will be used to replace @PACKAGE_cmakeModulesDir@
-set(cmakeModulesDir cmake/beman)
+set(cmakeModulesDir cmake/hacked)
 configure_package_config_file(
     cmake/Config.cmake.in
-    BemanTaskConfig.cmake
-    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/beman/task/
+    HackedTaskConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/hacked/task/
     PATH_VARS cmakeModulesDir
     NO_SET_AND_CHECK_MACRO
     NO_CHECK_REQUIRED_COMPONENTS_MACRO
 )
 
 install(
-    FILES ${CMAKE_CURRENT_BINARY_DIR}/BemanTaskConfig.cmake
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/beman/task/
-    COMPONENT beman_task_development
+    FILES ${CMAKE_CURRENT_BINARY_DIR}/HackedTaskConfig.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/hacked/task/
+    COMPONENT HACKED_TASK_development
 )

@@ -4,7 +4,7 @@
 #include <iostream>
 #include <string>
 #include <beman/execution/execution.hpp>
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <iostream>
 
 namespace ex = beman::execution;
@@ -67,15 +67,15 @@ struct log_scheduler {
 template <ex::scheduler Scheduler>
 log_scheduler(Scheduler&&) -> log_scheduler<std::remove_cvref_t<Scheduler>>;
 
-static_assert(ex::scheduler<log_scheduler<ex::inline_scheduler>>);
-static_assert(ex::scheduler<log_scheduler<ex::task_scheduler>>);
+static_assert(ex::scheduler<log_scheduler<hacked::execution::inline_scheduler>>);
+static_assert(ex::scheduler<log_scheduler<hacked::execution::task_scheduler>>);
 } // namespace
 
 namespace {
-[[maybe_unused]] ex::task<void> loop(auto count) {
+[[maybe_unused]] hacked::execution::task<void> loop(auto count) {
     for (decltype(count) i{}; i < count; ++i)
         // co_await ex::just(i);
-        co_await [](int x) -> ex::task<> {
+        co_await [](int x) -> hacked::execution::task<> {
             std::cout << "before co_await: " << &x << ": " << x << "\n";
             co_await (ex::just(x) | ex::then([](int v) { std::cout << &v << ": " << v << "\n"; }));
             std::cout << "after co_await: " << &x << ": " << x << "\n";
@@ -86,12 +86,12 @@ namespace {
 int main(int ac, char* av[]) {
     auto count = 1 < ac && av[1] == std::string_view("run-it") ? 1000000 : 1000;
     ex::sync_wait(loop(count));
-    ex::sync_wait([](std::size_t count) -> ex::task<void, run_loop_env> {
+    ex::sync_wait([](std::size_t count) -> hacked::execution::task<void, run_loop_env> {
         co_await ex::write_env(
             loop(count),
             ex::detail::make_env(ex::get_scheduler, log_scheduler(co_await ex::read_env(ex::get_scheduler))));
     }(count));
 #if 0
-     ex::sync_wait(ex::detail::write_env(loop(count), ex::detail::make_env(ex::get_scheduler, ex::inline_scheduler{})));
+     ex::sync_wait(ex::detail::write_env(loop(count), ex::detail::make_env(ex::get_scheduler, hacked::execution::inline_scheduler{})));
 #endif
 }

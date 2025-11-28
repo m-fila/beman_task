@@ -2,3 +2,4 @@
 /build
 /docs/generated
 /docs/wg21
+.cache/

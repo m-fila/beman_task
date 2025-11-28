@@ -5,7 +5,7 @@
 #define INCLUDED_EXAMPLES_DEMO_TLS_SCHEDULER
 
 #include <beman/execution/execution.hpp>
-#include <beman/execution/task.hpp>
+#include <hacked/task/task.hpp>
 #include <utility>
 
 // ----------------------------------------------------------------------------
@@ -56,7 +56,7 @@ struct tls_domain {
         using base_t                  = affine_state_base<Rcvr, typename Sch::type>;
         using data_t                  = typename Sch::type;
         using state_t                 = decltype(::beman::execution::connect(
-            ::beman::execution::affine_on(::std::declval<Sndr>(), ::std::declval<Sch>()),
+            ::hacked::execution::affine_on(::std::declval<Sndr>(), ::std::declval<Sch>()),
             ::std::declval<affine_receiver<Rcvr, data_t>>()));
 
         state_t state;
@@ -65,7 +65,7 @@ struct tls_domain {
         affine_state(S&& s, SC&& sc, R&& r)
             : base_t{::std::forward<R>(r)},
               state(::beman::execution::connect(
-                  ::beman::execution::affine_on(::std::forward<S>(s), ::std::forward<SC>(sc)),
+                  ::hacked::execution::affine_on(::std::forward<S>(s), ::std::forward<SC>(sc)),
                   affine_receiver<Rcvr, data_t>{this})) {}
         auto start() & noexcept -> void {
             std::cout << "affine_state::start\n";
@@ -95,7 +95,7 @@ struct tls_domain {
     };
     template <::beman::execution::sender Sndr, typename... Env>
         requires std::same_as<::beman::execution::tag_of_t<::std::remove_cvref_t<Sndr>>,
-                              ::beman::execution::affine_on_t>
+                              ::hacked::execution::affine_on_t>
     auto transform_sender(Sndr&& s, const Env&...) const noexcept {
         auto [tag, sch, sndr] = s;
         return affine_sender<decltype(sndr), decltype(sch)>{::beman::execution::detail::forward_like<Sndr>(sndr),

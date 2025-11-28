@@ -44,11 +44,11 @@ set(xALL_EXAMPLES customize)
 message("Examples to be built: ${ALL_EXAMPLES}")
 
 foreach(example ${ALL_EXAMPLES})
-    add_executable(beman.task.examples.${example})
-    target_sources(beman.task.examples.${example} PRIVATE ${example}.cpp)
-    target_link_libraries(beman.task.examples.${example} beman::task)
+    add_executable(hacked.task.examples.${example})
+    target_sources(hacked.task.examples.${example} PRIVATE ${example}.cpp)
+    target_link_libraries(hacked.task.examples.${example} hacked::task)
     add_test(
-        NAME beman.task.examples.${example}
-        COMMAND $<TARGET_FILE:beman.task.examples.${example}>
+        NAME hacked.task.examples.${example}
+        COMMAND $<TARGET_FILE:hacked.task.examples.${example}>
     )
 endforeach()

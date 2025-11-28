@@ -1,7 +1,7 @@
 // examples/co_await-result.cpp                                        -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/task/task.hpp>
+#include <hacked/task/task.hpp>
 #include <beman/execution/execution.hpp>
 #include <iostream>
 #include <cassert>
@@ -14,7 +14,7 @@ void unreachable([[maybe_unused]] const char* msg) { assert(nullptr == msg); }
 // ----------------------------------------------------------------------------
 
 int main() {
-    [[maybe_unused]] auto o = ex::sync_wait([]() -> ex::task<> {
+    [[maybe_unused]] auto o = ex::sync_wait([]() -> hacked::execution::task<> {
         co_await ex::just(); // void
         std::cout << "after co_await ex::just()\n";
         [[maybe_unused]] auto v = co_await ex::just(42); // int
